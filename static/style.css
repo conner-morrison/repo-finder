@@ -75,7 +75,10 @@ main { max-width: 960px; margin: 0 auto; padding: 24px; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 
 .list { display: grid; gap: 10px; max-height: 640px; overflow: auto; }
+#messages { max-height: none; overflow: visible; }
 .empty { color: var(--muted); margin: 8px 0; }
+.search { display: block; width: 100%; margin: 0 0 12px; padding: 9px 12px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+.search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .msg { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
 .msg-meta { font-size: 12px; color: var(--muted); cursor: pointer; }
 .msg { padding: 6px 12px; border-style: dashed; }
@@ -177,6 +180,7 @@ input:disabled { opacity: .5; }
 .match.unrelated { margin-top: 8px; padding-top: 8px; }
 .match.unrelated .match-title { font-size: 12px; color: var(--muted); font-weight: 400; }
 .match-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.match-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .match-title { font-size: 13px; font-weight: 600; }
 .match.searching .match-title::before, .match.queued .match-title::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
 @keyframes spin { to { transform: rotate(360deg); } }

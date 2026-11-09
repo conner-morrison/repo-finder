@@ -323,11 +323,16 @@ function render(s) {
 
   // jobs
   const box = $("messages");
-  $("msg-count").textContent = s.messages.length ? `${s.messages.length} received` : "";
+  const query = $("job-search").value.trim().toLowerCase();
+  const shown = query ? s.messages.filter((m) => (jobTitle(m) || "").toLowerCase().includes(query)) : s.messages;
+  $("msg-count").textContent = !s.messages.length ? ""
+    : query ? `${shown.length} of ${s.messages.length} match` : `${s.messages.length} received`;
   if (!s.messages.length) {
     box.replaceChildren(el("p", "empty", "No jobs yet. They appear here once the server sends them."));
+  } else if (!shown.length) {
+    box.replaceChildren(el("p", "empty", `No jobs with “${$("job-search").value.trim()}” in the title.`));
   } else {
-    box.replaceChildren(...s.messages.slice().reverse().map(renderJob));
+    box.replaceChildren(...shown.slice().reverse().map(renderJob));
   }
 
   // report
@@ -363,7 +368,25 @@ function render(s) {
 
 const openRows = new Set();   // expanded non-job rows survive the 1.5 s re-render
 
+// Clipboard API where allowed (localhost, HTTPS), else the older textarea copy.
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const area = el("textarea");
+  area.value = text;
+  area.style.position = "fixed"; area.style.opacity = "0";
+  document.body.append(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  area.remove();
+  if (!ok) throw new Error("copy failed");
+}
+
 // A job arrives as {channel, seq, sender, body: {job, title, person, description}}.
+const jobTitle = (m) => (m.body && typeof m.body === "object" ? m.body.title : null) || m.fields?.title;
+
+// Filter the job list by title as the user types; the 1.5 s refresh keeps the filter.
+$("job-search").addEventListener("input", () => { if (state) render(state); });
+
 function renderJob(m) {
   const b = m.body && typeof m.body === "object" ? m.body : {};
   const title = b.title || m.fields?.title;
@@ -501,6 +524,16 @@ function renderComposition(x) {
   head.append(el("span", "match-title", say));
   if (x.status === "unrelated") { box.append(head); return box; }
   if (["missed", "below_score", "error"].includes(x.status)) {
+    const actions = el("span", "match-actions");
+    if (x.text) {   // the full missed reply, ready to paste into a proposal
+      const copy = el("button", "btn small ghost", "Copy answer");
+      copy.type = "button";
+      copy.addEventListener("click", async () => {
+        try { await copyText(x.text); toast("Answer copied"); }
+        catch { toast("Couldn't copy: open Full missed reply and copy it from there"); }
+      });
+      actions.append(copy);
+    }
     const again = el("button", "btn small ghost", "Compose again");
     again.type = "button";
     again.addEventListener("click", async () => {
@@ -508,7 +541,8 @@ function renderComposition(x) {
       try { render(await api("/api/jobs/compose", { job_id: x.job_id })); toast("Missed again"); }
       catch (err) { toast(err.message); again.disabled = false; }
     });
-    head.append(again);
+    actions.append(again);
+    head.append(actions);
   }
   box.append(head);
   if (!["missed", "below_score"].includes(x.status)) return box;

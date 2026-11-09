@@ -75,8 +75,8 @@ UI_PASSWORD = os.environ.get("UI_PASSWORD", "")
 LONG_POLL = 25          # seconds the relay may hold a poll open
 MIN_POLL_GAP = 3        # never ask more often than this, even if answered at once
 RETRY_AFTER_ERROR = 5
-LOG_MAX = 300
-MESSAGES_MAX = 200
+LOG_MAX = 5000
+MESSAGES_MAX = 5000
 
 
 def now():
